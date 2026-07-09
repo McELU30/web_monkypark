@@ -1,0 +1,84 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Reserva Confirmada | Monkey Park Huaraz{% endblock %}
+
+{% block content %}
+<section class="section success-section-container">
+    <div class="container small-container text-center">
+        
+        <div class="success-header">
+            <div class="success-icon-animation">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 class="section-title">¡Aventura Confirmada!</h2>
+            <p class="success-subtitle">Tu reserva se ha registrado de manera exitosa en nuestro sistema.</p>
+        </div>
+
+        <!-- The Ticket Card -->
+        <div class="ticket-card glass-card">
+            <div class="ticket-top">
+                <div class="ticket-brand">
+                    <i class="fa-solid fa-mountain-sun"></i> MONKEY<span>PARK</span>
+                </div>
+                <div class="ticket-badge">BOLETO DIGITAL</div>
+            </div>
+            
+            <div class="ticket-middle-details">
+                <div class="detail-block col-full">
+                    <span class="label">TITULAR DEL BOLETO</span>
+                    <span class="value">{{ booking.customer_name }}</span>
+                </div>
+                
+                <div class="detail-block col-full">
+                    <span class="label">CIRCUITO DE AVENTURA</span>
+                    <span class="value highlighted-value">{{ booking.activity.name }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-block col-half">
+                        <span class="label">FECHA DE VISITA</span>
+                        <span class="value"><i class="fa-solid fa-calendar-day"></i> {{ booking.booking_date|date:"d \d\e F \d\e Y" }}</span>
+                    </div>
+                    <div class="detail-block col-half">
+                        <span class="label">PARTICIPANTES</span>
+                        <span class="value"><i class="fa-solid fa-users"></i> {{ booking.number_of_participants }} Paxs</span>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-block col-half">
+                        <span class="label">CÓDIGO DE RESERVA</span>
+                        <span class="value ref-code">{{ booking.reference_code }}</span>
+                    </div>
+                    <div class="detail-block col-half">
+                        <span class="label">PAGO TOTAL</span>
+                        <span class="value price-value">S/ {{ booking.total_price }} PEN</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ticket-divider-line">
+                <div class="notch left"></div>
+                <div class="line-dashes"></div>
+                <div class="notch right"></div>
+            </div>
+            
+            <div class="ticket-bottom-barcode">
+                <p>Presenta este boleto digital en tu teléfono al ingresar al parque.</p>
+                <!-- Styled Mock Barcode in HTML/CSS -->
+                <div class="mock-barcode-container">
+                    <div class="barcode-lines"></div>
+                    <span class="barcode-number">{{ booking.reference_code }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons-group">
+            <button onclick="window.print();" class="btn btn-secondary"><i class="fa-solid fa-print"></i> Imprimir Boleto</button>
+            <a href="{% url 'portal:home' %}" class="btn btn-primary"><i class="fa-solid fa-house"></i> Volver al Inicio</a>
+        </div>
+        
+    </div>
+</section>
+{% endblock %}

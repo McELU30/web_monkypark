@@ -1,0 +1,170 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Reservar Entradas | Monkey Park Huaraz{% endblock %}
+
+{% block content %}
+<section class="section booking-section-container">
+    <div class="container small-container">
+        
+        <div class="booking-header text-center">
+            <span class="section-subtitle">COMPRA DE BOLETOS</span>
+            <h2 class="section-title">Reserva tu Próxima Aventura</h2>
+            <p>Selecciona tu circuito de aventura preferido y asegura tu ingreso hoy mismo. Recibirás tu boleto electrónico al completar el registro.</p>
+        </div>
+
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                <i class="fa-solid fa-circle-exclamation"></i> {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="booking-card-wrapper glass-card">
+            <form action="{% url 'portal:booking' %}" method="POST" id="booking-form" class="booking-form">
+                {% csrf_token %}
+                
+                <div class="form-section-title">
+                    <h3><i class="fa-solid fa-user"></i> Datos del Titular</h3>
+                    <div class="subline"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="customer_name">Nombre Completo</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input type="text" id="customer_name" name="customer_name" required placeholder="Ej. Juan Pérez Medina" value="{{ request.POST.customer_name }}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-half">
+                        <label for="email">Correo Electrónico</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                            <input type="email" id="email" name="email" required placeholder="juan.perez@email.com" value="{{ request.POST.email }}">
+                        </div>
+                    </div>
+                    <div class="form-group col-half">
+                        <label for="phone">Teléfono / WhatsApp</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-phone input-icon"></i>
+                            <input type="tel" id="phone" name="phone" required placeholder="Ej. 943123456" value="{{ request.POST.phone }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section-title">
+                    <h3><i class="fa-solid fa-calendar-days"></i> Detalle de la Reserva</h3>
+                    <div class="subline"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="activity">Selecciona tu Circuito de Aventura</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-person-hiking input-icon"></i>
+                        <select id="activity" name="activity" required>
+                            <option value="" disabled selected>-- Elige una actividad --</option>
+                            {% for act in activities %}
+                            <option value="{{ act.id }}" data-price="{{ act.price }}" data-key="{{ act.key }}" 
+                                    {% if selected_activity and selected_activity.id == act.id or request.POST.activity == act.id|stringformat:"s" %}selected{% endif %}>
+                                {{ act.name }} — S/ {{ act.price }} por persona
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-half">
+                        <label for="booking_date">Fecha de Visita</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-calendar-day input-icon"></i>
+                            <input type="date" id="booking_date" name="booking_date" required min="{{ today|date:'Y-m-d' }}" value="{{ request.POST.booking_date }}">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group col-half">
+                        <label for="number_of_participants">Número de Participantes</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-users input-icon"></i>
+                            <input type="number" id="number_of_participants" name="number_of_participants" required min="1" max="25" value="{% if request.POST.number_of_participants %}{{ request.POST.number_of_participants }}{% else %}1{% endif %}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price summary display -->
+                <div class="price-summary-card glass-card">
+                    <div class="summary-row">
+                        <span>Precio base por persona:</span>
+                        <strong id="price-per-person">S/ 0.00</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Participantes:</span>
+                        <strong id="qty-participants">1</strong>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="summary-row total-row">
+                        <span>Total Estimado:</span>
+                        <strong id="total-price-display">S/ 0.00 PEN</strong>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-credit-card"></i> Confirmar y Generar Reserva</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const activitySelect = document.getElementById('activity');
+        const participantsInput = document.getElementById('number_of_participants');
+        const pricePerPersonEl = document.getElementById('price-per-person');
+        const qtyParticipantsEl = document.getElementById('qty-participants');
+        const totalPriceEl = document.getElementById('total-price-display');
+
+        // Set minimum date picker to today in Lima timezone
+        const dateInput = document.getElementById('booking_date');
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        let mm = today.getMonth() + 1; // Months start at 0
+        let dd = today.getDate();
+
+        if (mm < 10) mm = '0' + mm;
+        if (dd < 10) dd = '0' + dd;
+
+        const formattedToday = yyyy + '-' + mm + '-' + dd;
+        dateInput.setAttribute('min', formattedToday);
+
+        function updatePrice() {
+            const selectedOption = activitySelect.options[activitySelect.selectedIndex];
+            let price = 0;
+            let qty = parseInt(participantsInput.value) || 1;
+            if (qty < 1) qty = 1;
+
+            if (selectedOption && selectedOption.value !== "") {
+                price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            }
+
+            const total = price * qty;
+            
+            pricePerPersonEl.textContent = `S/ ${price.toFixed(2)}`;
+            qtyParticipantsEl.textContent = qty;
+            totalPriceEl.textContent = `S/ ${total.toFixed(2)} PEN`;
+        }
+
+        activitySelect.addEventListener('change', updatePrice);
+        participantsInput.addEventListener('input', updatePrice);
+        participantsInput.addEventListener('change', updatePrice);
+
+        // Initial update
+        updatePrice();
+    });
+</script>
+{% endblock %}

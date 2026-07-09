@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Monkey Park Huaraz | Portal de Aventura 3D{% endblock %}</title>
+    <meta name="description" content="{% block description %}Descubre y reserva tus aventuras extremas en Monkey Park Huaraz, el parque de aventura líder en el corazón de los Andes peruanos. Vive la experiencia en 3D.{% endblock %}">
+    
+    <!-- Google Fonts: Outfit & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'portal/css/styles.css' %}">
+    
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- GSAP for smooth animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Floating Background Gradient Elements -->
+    <div class="bg-blur-circle bg-circle-1"></div>
+    <div class="bg-blur-circle bg-circle-2"></div>
+    
+    <!-- Header/Navbar -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="{% url 'portal:home' %}" class="logo">
+                <i class="fa-solid fa-mountain-sun logo-icon"></i>
+                <span class="logo-text">MONKEY<span class="logo-highlight">PARK</span></span>
+            </a>
+            
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            
+            <nav class="main-nav" id="main-nav">
+                <ul class="nav-list">
+                    <li><a href="{% url 'portal:home' %}#three-section" class="nav-link"><i class="fa-solid fa-cubes"></i> Mapa 3D</a></li>
+                    <li><a href="{% url 'portal:home' %}#activities" class="nav-link"><i class="fa-solid fa-person-hiking"></i> Actividades</a></li>
+                    <li><a href="{% url 'portal:home' %}#safety" class="nav-link"><i class="fa-solid fa-shield-halved"></i> Seguridad</a></li>
+                    <li><a href="{% url 'portal:booking' %}" class="btn btn-primary btn-nav"><i class="fa-solid fa-ticket"></i> Reservar Boletos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-section brand-info">
+                <h3>MONKEY<span class="logo-highlight">PARK</span></h3>
+                <p class="tagline">La aventura extrema te espera a 3,100 msnm bajo el cielo de Huaraz. Puentes colgantes, canopy, escalada y adrenalina pura.</p>
+                <div class="social-icons">
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section footer-links">
+                <h4>Enlaces Útiles</h4>
+                <ul>
+                    <li><a href="{% url 'portal:home' %}#three-section">Mapa Interactivo 3D</a></li>
+                    <li><a href="{% url 'portal:home' %}#activities">Nuestras Atracciones</a></li>
+                    <li><a href="{% url 'portal:home' %}#safety">Protocolos de Seguridad</a></li>
+                    <li><a href="{% url 'portal:booking' %}">Compra de Boletos</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section contact-info">
+                <h4>Contacto e Información</h4>
+                <p><i class="fa-solid fa-location-dot"></i> Av. Centenario S/N, Huaraz, Perú (Ruta a Wilcahuain)</p>
+                <p><i class="fa-solid fa-phone"></i> +51 943 456 789</p>
+                <p><i class="fa-solid fa-envelope"></i> info@monkeyparkhuaraz.pe</p>
+                <p><i class="fa-solid fa-clock"></i> Lun - Dom: 9:00 AM - 5:30 PM</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 Monkey Park Huaraz. Todos los derechos reservados. Desarrollado con tecnología 3D de última generación.</p>
+        </div>
+    </footer>
+
+    <!-- Custom General JS -->
+    <script src="{% static 'portal/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

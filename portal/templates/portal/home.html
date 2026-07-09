@@ -1,0 +1,199 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Inicio | Monkey Park Huaraz - Parque de Aventura 3D{% endblock %}
+
+{% block content %}
+<!-- Hero Section with 3D Map -->
+<section class="hero-3d-section" id="three-section">
+    <!-- 3D Canvas Container -->
+    <div id="three-container">
+        <!-- Three.js renders here -->
+        <div class="canvas-loading" id="canvas-loading">
+            <div class="spinner"></div>
+            <p>Generando Parque 3D Huaraz...</p>
+        </div>
+    </div>
+    
+    <!-- 3D Control HUD Overlay (Glassmorphism) -->
+    <div class="hud-overlay hud-controls">
+        <h3><i class="fa-solid fa-gamepad"></i> Controles del Parque</h3>
+        <p class="hud-help"><i class="fa-solid fa-circle-info"></i> Rota con clic izquierdo, desplázate con clic derecho y haz zoom con la rueda.</p>
+        
+        <div class="hud-actions">
+            <button id="btn-reset-cam" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i> Cámara Inicial</button>
+        </div>
+        
+        <div class="time-control-group">
+            <span class="control-label"><i class="fa-solid fa-cloud-sun"></i> Momento del Día:</span>
+            <div class="btn-group">
+                <button id="time-day" class="btn-time active" data-time="day"><i class="fa-solid fa-sun"></i> Día</button>
+                <button id="time-sunset" class="btn-time" data-time="sunset"><i class="fa-solid fa-cloud-meatball"></i> Atardecer</button>
+                <button id="time-night" class="btn-time" data-time="night"><i class="fa-solid fa-moon"></i> Noche</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating HUD Guide -->
+    <div class="hud-overlay hud-guide">
+        <div class="guide-item"><span class="badge badge-pulse">1</span> Haz clic en los pináculos flotantes en el mapa.</div>
+        <div class="guide-item"><span class="badge">2</span> Conoce la actividad y tarifas.</div>
+        <div class="guide-item"><span class="badge">3</span> Reserva tus pases directamente.</div>
+    </div>
+
+    <!-- Side Drawer for Activity Details (Glassmorphism) -->
+    <div class="activity-drawer" id="activity-drawer">
+        <button class="drawer-close" id="drawer-close" aria-label="Cerrar detalles">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="drawer-content">
+            <div class="drawer-header-image" id="drawer-image-bg">
+                <span class="difficulty-tag" id="drawer-difficulty">Moderado</span>
+            </div>
+            <div class="drawer-body">
+                <h2 id="drawer-title">Actividad</h2>
+                <div class="meta-row">
+                    <span class="meta-item"><i class="fa-solid fa-clock"></i> <span id="drawer-duration">--</span></span>
+                    <span class="meta-item"><i class="fa-solid fa-money-bill-wave"></i> S/ <span id="drawer-price">--</span> PEN</span>
+                </div>
+                <div class="divider"></div>
+                <h3>Sobre la experiencia</h3>
+                <p id="drawer-description" class="drawer-desc-text">...</p>
+                <p id="drawer-details">...</p>
+                
+                <h3>Seguridad y Requisitos</h3>
+                <div class="safety-box">
+                    <p id="drawer-safety">...</p>
+                </div>
+                
+                <a href="#" id="drawer-booking-btn" class="btn btn-primary btn-block"><i class="fa-solid fa-ticket"></i> Reservar esta aventura</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Overview / Quick Pitch -->
+<section class="section intro-section">
+    <div class="container text-center">
+        <span class="section-subtitle">BIENVENIDOS A MONKEY PARK HUARAZ</span>
+        <h2 class="section-title">Adrenalina en la Cordillera Blanca</h2>
+        <p class="section-desc">Monkey Park Huaraz es un centro recreativo y parque de aventuras al aire libre único en el departamento de Áncash. Nos ubicamos en un valle natural rodeado de majestuosos eucaliptos y paisajes altoandinos, listos para brindarte la mayor seguridad y diversión junto a guías profesionales certificados.</p>
+        <div class="features-grid">
+            <div class="feature-card glass-card">
+                <div class="feature-icon"><i class="fa-solid fa-mountain"></i></div>
+                <h3>Entorno Increíble</h3>
+                <p>Ubicados a pocos minutos de Huaraz, con vistas directas a los picos nevados de la cordillera.</p>
+            </div>
+            <div class="feature-card glass-card">
+                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>100% Seguro</h3>
+                <p>Equipos certificados internacionalmente (CE, UIAA) y sistemas de línea de vida continua.</p>
+            </div>
+            <div class="feature-card glass-card">
+                <div class="feature-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                <h3>Para Todos</h3>
+                <p>Circuitos diseñados con niveles de dificultad adaptables para niños, familias y adictos a la adrenalina.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Activity Grid Section -->
+<section class="section activities-section" id="activities">
+    <div class="container">
+        <span class="section-subtitle">NUESTRAS EXPERIENCIAS</span>
+        <h2 class="section-title">Desafía tus Límites</h2>
+        
+        <div class="activities-grid">
+            {% for act in activities %}
+            <div class="activity-card glass-card" data-key="{{ act.key }}">
+                <div class="card-image" style="background-image: url('{{ act.image_url }}')">
+                    <span class="card-price">S/ {{ act.price }}</span>
+                </div>
+                <div class="card-body">
+                    <span class="card-difficulty">{{ act.difficulty }}</span>
+                    <h3>{{ act.name }}</h3>
+                    <p>{{ act.description }}</p>
+                    <div class="card-meta">
+                        <span><i class="fa-solid fa-clock"></i> {{ act.duration }}</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-secondary btn-sm btn-explore-3d" data-key="{{ act.key }}"><i class="fa-solid fa-eye"></i> Ver en 3D</button>
+                        <a href="{% url 'portal:booking' %}?activity={{ act.key }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-ticket"></i> Reservar</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-activities text-center col-span-3">
+                <p>Estamos preparando los circuitos. ¡Pronto disponibles!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Safety and Equipment Info -->
+<section class="section safety-section" id="safety">
+    <div class="container">
+        <div class="safety-grid">
+            <div class="safety-content">
+                <span class="section-subtitle">SEGURIDAD SIN CONCESIONES</span>
+                <h2 class="section-title">Tu Integridad es Nuestra Prioridad</h2>
+                <p>En Monkey Park Huaraz operamos bajo estrictos estándares internacionales de turismo de aventura. Contamos con procesos rigurosos que garantizan que tu experiencia sea divertida, memorable y completamente segura.</p>
+                
+                <ul class="safety-list">
+                    <li>
+                        <div class="list-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div>
+                            <strong>Equipos Homologados:</strong> Arnés de cuerpo entero, cascos de alta resistencia y mosquetones inteligentes de doble bloqueo.
+                        </div>
+                    </li>
+                    <li>
+                        <div class="list-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div>
+                            <strong>Guías Certificados:</strong> Todo nuestro personal cuenta con entrenamiento avanzado en rescate vertical y primeros auxilios.
+                        </div>
+                    </li>
+                    <li>
+                        <div class="list-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div>
+                            <strong>Inspección Diaria:</strong> Revisamos estructuralmente cables de acero, plataformas de madera y anclajes antes de abrir el parque cada mañana.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="safety-image-container">
+                <!-- Decorative glass safety board -->
+                <div class="safety-badge-card glass-card">
+                    <div class="badge-icon"><i class="fa-solid fa-medal"></i></div>
+                    <h3>Certificación GORE Ancash</h3>
+                    <p>Licencia oficial de Operación Turística de Aventura.</p>
+                    <div class="cert-footer">
+                        <span>Registro N° 09241-2026</span>
+                    </div>
+                </div>
+                
+                <div class="safety-badge-card glass-card warning-badge">
+                    <div class="badge-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h3>Requisitos Generales</h3>
+                    <ul>
+                        <li><i class="fa-solid fa-weight-scale"></i> Peso máximo: 110 kg.</li>
+                        <li><i class="fa-solid fa-ruler-vertical"></i> Altura mínima: 1.20 m.</li>
+                        <li><i class="fa-solid fa-person-circle-exclamation"></i> No apto para mujeres embarazadas o personas con problemas cardíacos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Pass Django reverse URL to Javascript -->
+<script>
+    const API_DETAIL_URL_TEMPLATE = "{% url 'portal:activity_detail_json' 'SLUG' %}";
+    const BOOKING_URL_BASE = "{% url 'portal:booking' %}";
+</script>
+<!-- 3D Scene Initialization -->
+<script src="{% static 'portal/js/three_scene.js' %}"></script>
+{% endblock %}
